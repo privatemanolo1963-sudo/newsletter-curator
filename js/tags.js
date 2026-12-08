@@ -122,7 +122,7 @@ function sameArray(a, b) {
     a.length === b.length && a.every((v, i) => v === b[i]);
 }
 
-// Riordina la board secondo le sezioni: tag nell'ordine della board, senza tag in fondo,
+// Riordina la board secondo le sezioni: senza tag in testa, poi i tag nell'ordine della board,
 // e dentro ogni sezione l'ordine attuale dei link. Restituisce ordine e conteggi.
 async function sortBoardBySections(boardId) {
   const board = await getBoard(boardId);
@@ -135,7 +135,7 @@ async function sortBoardBySections(boardId) {
   }
 
   const pos = new Map(order.map((t, i) => [t, i]));
-  const rank = (l) => (l.tag && pos.has(l.tag)) ? pos.get(l.tag) : order.length;
+  const rank = (l) => (l.tag && pos.has(l.tag)) ? pos.get(l.tag) : -1;
   const sorted = links
     .map((l, i) => ({ l, i }))
     .sort((a, b) => (rank(a.l) - rank(b.l)) || (a.i - b.i))

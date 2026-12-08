@@ -327,8 +327,8 @@ function showSectionsPanel(boardId, params, result) {
         <h2>Sezioni</h2>
         <button class="sections-close" id="sections-close" title="Chiudi">&times;</button>
       </div>
-      <div class="sections-list" id="sections-list">${rows}</div>
       ${untaggedRow}
+      <div class="sections-list" id="sections-list">${rows}</div>
     </div>
   `;
   document.body.appendChild(overlay);
@@ -341,6 +341,8 @@ function showSectionsPanel(boardId, params, result) {
 
   const listEl = document.getElementById('sections-list');
   Sortable.create(listEl, {
+    // Si trascina solo dalla maniglia: altrove il dito scorre l'elenco
+    handle: '.section-row-drag',
     animation: 180,
     ghostClass: 'section-row-ghost',
     chosenClass: 'section-row-chosen',
@@ -955,15 +957,24 @@ function showNoteModal(boardId, params) {
         });
         // Strip all tags except allowed ones
         const allowed = ['A', 'P', 'BR', 'STRONG', 'B', 'EM', 'I'];
+        const keepAttrs = ['href', 'target', 'rel'];
         const walk = (node) => {
           const children = Array.from(node.childNodes);
           for (const child of children) {
             if (child.nodeType === 1) { // Element
-              if (!allowed.includes(child.tagName)) {
+              // Grassetto finto (Google Docs avvolge tutto in <b style="font-weight:normal">)
+              const fakeBold = (child.tagName === 'B' || child.tagName === 'STRONG') &&
+                /font-weight\s*:\s*(normal|[1-4]00)/i.test(child.getAttribute('style') || '');
+              if (!allowed.includes(child.tagName) || fakeBold) {
                 // Replace with its children (unwrap)
                 while (child.firstChild) child.parentNode.insertBefore(child.firstChild, child);
                 child.remove();
               } else {
+                // Via sfondi, colori, caratteri e classi del sito di origine:
+                // sul sito la nota prende lo stile del tema, uguale per tutte
+                Array.from(child.attributes).forEach(attr => {
+                  if (!keepAttrs.includes(attr.name.toLowerCase())) child.removeAttribute(attr.name);
+                });
                 walk(child);
               }
             }

@@ -73,12 +73,13 @@ python serve.py
     lo pubblica come post su humansai.it e aggiunge alla board un link che punta al post
     (vedi la sezione "Pubblicazione delle note").
   - **Tag:** riordina la board per sezioni e apre il pannello **Sezioni** (una riga per tag
-    con il numero dei link). Le righe si trascinano e la board si riordina mentre si sposta;
-    si chiude con la X. I link senza tag stanno sempre in fondo.
+    con il numero dei link). Le righe si trascinano solo dalla maniglia a tre linee, così
+    toccando il resto della riga l'elenco scorre; la board si riordina mentre si sposta e il
+    pannello si chiude con la X. I link senza tag stanno sempre in testa.
   - **Mail:** esporta tutti i link nell'ordine visibile, raggruppati per tag.
 - **Board, inserimento:** si incolla un URL, l'app recupera il titolo e mette il link in testa.
-- **Ordine delle sezioni:** ogni board ricorda il suo (campo `tagOrder`). Un tag nuovo entra in
-  fondo, prima dei link senza tag. Dentro ogni sezione i link restano nel loro ordine, quindi un
+- **Ordine delle sezioni:** ogni board ricorda il suo (campo `tagOrder`). I link senza tag
+  vengono prima di tutte le sezioni; un tag nuovo entra in fondo. Dentro ogni sezione i link restano nel loro ordine, quindi un
   link nuovo finisce in testa alla sua sezione. Copiando o spostando link in un'altra board,
   l'ordine delle loro sezioni passa alla board di destinazione.
 - **Link:** drag & drop (anche di più link selezionati insieme); tocco sul tag per assegnarlo,
@@ -177,6 +178,11 @@ pubblicava, ma la conferma non arrivava all'iPhone. Dettagli in
 - Se la connessione cade o il server dà errore durante la pubblicazione, l'app controlla lo stato
   del post per circa 35 secondi. Se è pubblicato, la nota è riuscita e il link giusto va in board.
 - I rifiuti espliciti di WordPress (errori 4xx) vengono mostrati subito.
+- Il testo incollato viene ripulito prima di andare sul sito: restano solo paragrafi, a capo,
+  grassetto, corsivo e link, senza attributi di stile (sfondi, colori, caratteri, classi),
+  così tutte le note prendono il carattere del tema. Il grassetto finto di Google Docs
+  (`<b style="font-weight:normal">`) viene tolto. Anche nella finestra di inserimento il
+  testo incollato appare senza sfondi né caratteri dell'origine.
 - Durante la pubblicazione il backup automatico aspetta (`holdAutoBackup`, `releaseAutoBackup`
   in `js/backup.js`).
 
