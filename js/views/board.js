@@ -379,6 +379,7 @@ function updateActionBar(boardId, boardName, links) {
     <button class="btn btn-secondary" id="action-toggle-all">${allSelected ? 'Deseleziona' : 'Tutti'}</button>
     <button class="btn btn-secondary" id="action-move">Sposta</button>
     <button class="btn btn-secondary" id="action-copy">Copia</button>
+    <button class="btn btn-secondary" id="action-claude">Claude</button>
     <button class="btn btn-danger" id="action-delete">Elimina</button>
   `;
   document.body.appendChild(bar);
@@ -405,6 +406,11 @@ function updateActionBar(boardId, boardName, links) {
   // Copy
   document.getElementById('action-copy').addEventListener('click', () => {
     showCopyModal(boardId, links);
+  });
+
+  // Claude: copia negli appunti
+  document.getElementById('action-claude').addEventListener('click', () => {
+    copyLinksForClaude(boardName, links);
   });
 
   // Delete
@@ -637,8 +643,12 @@ function showDeleteLinksConfirm(boardId) {
 
 // === Export via Mail ===
 
-function exportLinksViaMail(boardName, links) {
-  const subject = encodeURIComponent(boardName);
+// Indirizzo a cui l'app manda la lista dei link
+const EXPORT_MAIL_TO = 'matteomon@gmail.com';
+
+// Testo della lista: link nell'ordine visibile, raggruppati per sezione.
+// Lo usano la mail e il pulsante Claude.
+function buildLinksText(boardName, links) {
   let bodyLines = [`${boardName} — Link selezionati\n`];
 
   // Use current visual order (sortOrder from drag & drop), no re-sorting
@@ -660,20 +670,39 @@ function exportLinksViaMail(boardName, links) {
     bodyLines.push(`   ${link.url}\n`);
     counter++;
   }
-  const bodyText = bodyLines.join('\n');
+  return bodyLines.join('\n');
+}
 
-  // mailto has ~2000 char limit
-  if (bodyText.length > 1800) {
-    navigator.clipboard.writeText(bodyText).then(() => {
-      showToast('Link copiati negli appunti — incolla nella mail');
-    }).catch(() => {
-      // Fallback: open mailto with truncated body
-      const truncated = bodyText.substring(0, 1800) + '\n\n... (lista troncata)';
-      window.location.href = 'mailto:?subject=' + subject + '&body=' + encodeURIComponent(truncated);
-    });
-  } else {
-    window.location.href = 'mailto:?subject=' + subject + '&body=' + encodeURIComponent(bodyText);
+// Apre sempre una mail già scritta nell'app di posta dell'iPhone, anche con liste lunghe
+function exportLinksViaMail(boardName, links) {
+  const bodyText = buildLinksText(boardName, links);
+  window.location.href = 'mailto:' + EXPORT_MAIL_TO +
+    '?subject=' + encodeURIComponent(boardName) +
+    '&body=' + encodeURIComponent(bodyText);
+}
+
+// Pulsante Claude: copia negli appunti i link selezionati, da incollare in chat
+async function copyLinksForClaude(boardName, links) {
+  const chosen = links.filter(l => selectedIds.has(l.id));
+  if (!chosen.length) return;
+  const text = buildLinksText(boardName, chosen);
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    // Ripiego per i browser che non concedono l'accesso diretto agli appunti
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    ta.remove();
+    if (!ok) { showToast('Copia non riuscita'); return; }
   }
+  showToast(`${chosen.length} link copiati: incollali a Claude`, 2500);
 }
 
 // === Tag Modal ===

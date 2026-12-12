@@ -76,7 +76,8 @@ python serve.py
     con il numero dei link). Le righe si trascinano solo dalla maniglia a tre linee, così
     toccando il resto della riga l'elenco scorre; la board si riordina mentre si sposta e il
     pannello si chiude con la X. I link senza tag stanno sempre in testa.
-  - **Mail:** esporta tutti i link nell'ordine visibile, raggruppati per tag.
+  - **Mail:** apre nell'app di posta dell'iPhone una mail già scritta per matteomon@gmail.com,
+    con tutti i link nell'ordine visibile, raggruppati per tag, qualunque sia la lunghezza.
 - **Board, inserimento:** si incolla un URL, l'app recupera il titolo e mette il link in testa.
 - **Ordine delle sezioni:** ogni board ricorda il suo (campo `tagOrder`). I link senza tag
   vengono prima di tutte le sezioni; un tag nuovo entra in fondo. Dentro ogni sezione i link restano nel loro ordine, quindi un
@@ -93,8 +94,9 @@ python serve.py
 - **Colori dei tag:** 8 colori ben distinti, assegnati all'indice libero più basso; dal nono tag
   vivo in poi si usano sfumature. Ogni tag tiene il suo colore in tutte le board. Un tag
   eliminato, o non più assegnato a nessun link, libera il suo colore.
-- **Action bar** (compare con la selezione): Tutti/Deseleziona, Sposta, Copia, Elimina.
-  Sposta e Copia permettono anche di creare una board nuova.
+- **Action bar** (compare con la selezione): Tutti/Deseleziona, Sposta, Copia, Claude, Elimina.
+  Sposta e Copia permettono anche di creare una board nuova. Claude copia negli appunti i link
+  selezionati, nello stesso formato della mail, da incollare in una chat con Claude.
 - **Mail di esportazione:** oggetto = nome della board; nel testo, per ogni sezione una riga
   `— nome tag —` (oppure `— Senza sezione —`), poi i link numerati con titolo e URL.
 
@@ -137,7 +139,7 @@ strutturale salvarne una copia in `docs/versioni-precedenti/`.
 
 1. **CORS:** mai fetch diretto dal browser verso i siti degli articoli. I titoli si recuperano con Microlink e, se non basta, con Jina Reader (`https://r.jina.ai/` + URL).
 2. **Drag & drop iOS:** SortableJS gestisce le peculiarità di Safari mobile. Non interferire con lo scroll.
-3. **Limiti di mailto:** testo massimo di circa 2000 caratteri. Oltre i 1800 caratteri la lista viene copiata negli appunti e l'utente viene avvisato.
+3. **Mail:** si usa sempre `mailto:` verso `EXPORT_MAIL_TO` (in `board.js`), senza tagli né copia negli appunti: l'app di posta dell'iPhone regge anche liste lunghe. Il testo lo prepara `buildLinksText`, condiviso con il pulsante Claude.
 4. **Deploy statico:** tutto deve funzionare come sito statico (nessun backend).
 5. **Cache busting:** i file JS/CSS hanno il parametro `?v=N` nell'import. Incrementarlo a ogni modifica.
 6. **A capo dei file:** nel repository i file hanno gli a capo in formato LF. Mantenerli così, per evitare commit in cui ogni riga risulta modificata.
@@ -159,7 +161,7 @@ strutturale salvarne una copia in `docs/versioni-precedenti/`.
 1. **Versioning:** NON sovrascrivere mai file esistenti quando si fanno modifiche strutturali. Creare prima una copia di backup.
 2. **Git:** il progetto ha un repo git. Fare commit e push dopo ogni modifica significativa.
 3. **Test su iPhone:** l'app gira su Chrome per iPhone. Verificare che drag & drop e touch funzionino.
-4. **Action bar:** contiene solo Tutti/Deseleziona, Sposta, Copia, Elimina. NIENTE pulsante Mail (Mail è solo nell'intestazione).
+4. **Action bar:** contiene solo Tutti/Deseleziona, Sposta, Copia, Claude, Elimina. NIENTE pulsante Mail (Mail è solo nell'intestazione).
 5. **Nota (Incolla articolo):** usa `contenteditable` (non textarea) per conservare i link copiati dagli articoli web.
 
 ---
