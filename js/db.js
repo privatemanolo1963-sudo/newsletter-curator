@@ -111,15 +111,17 @@ async function deleteLinks(ids) {
 async function moveLinks(ids, targetBoardId) {
   const now = Date.now();
   await carryTagOrder(ids, targetBoardId);
-  // Get max sortOrder in target board
   const targetLinks = await db.links.where('boardId').equals(targetBoardId).toArray();
-  let maxOrder = targetLinks.length > 0 ? Math.max(...targetLinks.map(l => l.sortOrder || 0)) : -1;
+  // I link spostati vanno in testa alla board di destinazione, nell'ordine che avevano all'origine
+  const minOrder = targetLinks.length > 0 ? Math.min(...targetLinks.map(l => l.sortOrder || 0)) : 0;
+  const originals = (await db.links.bulkGet(ids)).filter(Boolean);
+  originals.sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+  let order = minOrder - originals.length;
 
-  for (const id of ids) {
-    maxOrder++;
-    await db.links.update(id, { boardId: targetBoardId, sortOrder: maxOrder, updatedAt: now });
+  for (const original of originals) {
+    await db.links.update(original.id, { boardId: targetBoardId, sortOrder: order++, updatedAt: now });
     // Also move associated summaries
-    await db.summaries.where('linkId').equals(id).modify({ boardId: targetBoardId });
+    await db.summaries.where('linkId').equals(original.id).modify({ boardId: targetBoardId });
   }
 }
 
