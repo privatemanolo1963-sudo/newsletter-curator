@@ -127,12 +127,13 @@ async function copyLinks(ids, targetBoardId) {
   const now = Date.now();
   await carryTagOrder(ids, targetBoardId);
   const targetLinks = await db.links.where('boardId').equals(targetBoardId).toArray();
-  let maxOrder = targetLinks.length > 0 ? Math.max(...targetLinks.map(l => l.sortOrder || 0)) : -1;
+  // I link copiati vanno in testa alla board di destinazione, nell'ordine che avevano all'origine
+  const minOrder = targetLinks.length > 0 ? Math.min(...targetLinks.map(l => l.sortOrder || 0)) : 0;
+  const originals = (await db.links.bulkGet(ids)).filter(Boolean);
+  originals.sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+  let order = minOrder - originals.length;
 
-  for (const id of ids) {
-    const original = await db.links.get(id);
-    if (!original) continue;
-    maxOrder++;
+  for (const original of originals) {
     const copy = {
       id: generateId(),
       boardId: targetBoardId,
@@ -141,7 +142,7 @@ async function copyLinks(ids, targetBoardId) {
       domain: original.domain,
       tag: original.tag,
       thumbnailUrl: original.thumbnailUrl,
-      sortOrder: maxOrder,
+      sortOrder: order++,
       createdAt: now,
       updatedAt: now
     };
