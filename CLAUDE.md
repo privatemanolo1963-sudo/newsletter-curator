@@ -83,6 +83,7 @@ python serve.py
   vengono prima di tutte le sezioni; un tag nuovo entra in fondo. Dentro ogni sezione i link restano nel loro ordine, quindi un
   link nuovo finisce in testa alla sua sezione. Copiando o spostando link in un'altra board,
   l'ordine delle loro sezioni passa alla board di destinazione.
+  I link copiati entrano in testa alla board di destinazione, nell'ordine che avevano all'origine.
 - **Link:** drag & drop (anche di più link selezionati insieme); tocco sul tag per assegnarlo,
   scegliendo tra i tag già usati in tutte le board o scrivendone uno nuovo (massimo 30 caratteri);
   tocco sul titolo per aprire il dettaglio.
