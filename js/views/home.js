@@ -30,6 +30,7 @@ async function renderHome() {
       const linkWord = board.linkCount === 1 ? 'link' : 'link';
       html += `
         <div class="board-card" data-id="${board.id}">
+          <span class="board-card-drag" title="Sposta">&#9776;</span>
           <div class="board-card-info">
             <div class="board-card-name">${escapeHtml(board.name)}</div>
             <div class="board-card-meta">${board.linkCount} ${linkWord} &middot; ${date}</div>
@@ -51,8 +52,9 @@ async function renderHome() {
   // Event: tap on board card → navigate to board
   document.querySelectorAll('.board-card').forEach(card => {
     card.addEventListener('click', (e) => {
-      // Don't navigate if delete button was clicked
+      // Don't navigate if delete button or drag handle was touched
       if (e.target.closest('.board-card-delete')) return;
+      if (e.target.closest('.board-card-drag')) return;
       Router.navigate('#/board/' + card.dataset.id);
     });
   });
@@ -64,6 +66,27 @@ async function renderHome() {
       showDeleteBoardConfirm(btn.dataset.delete);
     });
   });
+
+  // Drag & drop delle board, solo dalla maniglia
+  const listEl = document.querySelector('.board-list');
+  if (listEl && typeof Sortable !== 'undefined') {
+    Sortable.create(listEl, {
+      handle: '.board-card-drag',
+      animation: 200,
+      easing: 'cubic-bezier(0.25, 1, 0.5, 1)',
+      ghostClass: 'board-card-ghost',
+      chosenClass: 'board-card-chosen',
+      delay: 100,
+      delayOnTouchOnly: true,
+      touchStartThreshold: 3,
+      fallbackTolerance: 3,
+      onEnd: async (evt) => {
+        if (evt.oldIndex === evt.newIndex) return;
+        const ids = Array.from(listEl.querySelectorAll('.board-card')).map(c => c.dataset.id);
+        await updateBoardSortOrders(ids);
+      }
+    });
+  }
 
   // Event: new board
   document.getElementById('btn-new-board').addEventListener('click', showNewBoardModal);

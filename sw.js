@@ -1,4 +1,4 @@
-const CACHE_NAME = 'curator-v33';
+const CACHE_NAME = 'curator-v34';
 const ASSETS = [
   './index.html',
   './css/style.css',

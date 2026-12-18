@@ -67,7 +67,9 @@ python serve.py
 
 ## Funzioni attuali
 
-- **Home:** elenco delle board, dalla più recente; creazione ed eliminazione (il nome si cambia dentro la board).
+- **Home:** elenco delle board; creazione ed eliminazione (il nome si cambia dentro la board).
+  Le board si spostano trascinandole dalla maniglia a sinistra e l'ordine scelto resta salvato.
+  Finché non se ne sposta una, l'ordine è dalla più recente; una board nuova entra sempre in testa.
 - **Board, intestazione:** titolo modificabile e tre pulsanti.
   - **Note:** incolla un articolo (titolo e testo, con `contenteditable` per conservare i link),
     lo pubblica come post su humansai.it e aggiunge alla board un link che punta al post
@@ -105,7 +107,7 @@ python serve.py
 
 ## Struttura dati (IndexedDB)
 
-- **Board**: id, name, tagOrder (ordine delle sezioni, facoltativo), createdAt, updatedAt
+- **Board**: id, name, tagOrder (ordine delle sezioni, facoltativo), sortOrder (posizione in Home, facoltativo: nasce al primo spostamento), createdAt, updatedAt
 - **Link**: id, boardId, url, title, domain, tag (facoltativo), thumbnailUrl, sortOrder, createdAt, updatedAt
 - **Tag** (schema versione 2): name (chiave), colorIndex, createdAt. Si allinea ai link con
   `syncTagRecords()` all'avvio, dopo ogni modifica ai tag e dopo un ripristino.

@@ -26,6 +26,15 @@ function generateId() {
     });
 }
 
+// Ordine delle board in Home: quello scelto a mano (sortOrder), se c'è.
+// Una board senza sortOrder sta in testa, la più recente per prima.
+function compareBoards(a, b) {
+  const ao = typeof a.sortOrder === 'number' ? a.sortOrder : -Infinity;
+  const bo = typeof b.sortOrder === 'number' ? b.sortOrder : -Infinity;
+  if (ao !== bo) return ao < bo ? -1 : 1;
+  return b.createdAt - a.createdAt;
+}
+
 async function createBoard(name) {
   const now = Date.now();
   const board = {
@@ -34,14 +43,18 @@ async function createBoard(name) {
     createdAt: now,
     updatedAt: now
   };
+  // Una board nuova va in testa anche quando l'ordine è stato cambiato a mano
+  const orders = (await db.boards.toArray())
+    .map(b => b.sortOrder)
+    .filter(o => typeof o === 'number');
+  if (orders.length > 0) board.sortOrder = Math.min(...orders) - 1;
   await db.boards.add(board);
   return board;
 }
 
 async function getAllBoards() {
   const boards = await db.boards.toArray();
-  // Sort by createdAt descending (most recent first)
-  boards.sort((a, b) => b.createdAt - a.createdAt);
+  boards.sort(compareBoards);
   // Attach link count to each board
   for (const board of boards) {
     board.linkCount = await db.links.where('boardId').equals(board.id).count();
@@ -51,6 +64,15 @@ async function getAllBoards() {
 
 async function getBoard(id) {
   return db.boards.get(id);
+}
+
+// Salva l'ordine delle board dopo un trascinamento in Home
+async function updateBoardSortOrders(orderedIds) {
+  await db.transaction('rw', db.boards, async () => {
+    for (let i = 0; i < orderedIds.length; i++) {
+      await db.boards.update(orderedIds[i], { sortOrder: i });
+    }
+  });
 }
 
 async function renameBoard(id, newName) {
